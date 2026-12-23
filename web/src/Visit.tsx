@@ -34,6 +34,7 @@ export function Visit({ opening, player, mic: micAtStart, onMic, trainer, onStop
   const [you, setYou] = useState("");
   const [her, setHer] = useState("");
   const [notice, setNotice] = useState("");
+  const [otherMics, setOtherMics] = useState<{ id: string; name: string }[]>([]);
   const [checkIn, setCheckIn] = useState(false);
   const [wrapUp, setWrapUp] = useState(false);
   const [typing, setTyping] = useState(!micAtStart);
@@ -152,12 +153,13 @@ export function Visit({ opening, player, mic: micAtStart, onMic, trainer, onStop
       if (!current() || (outcome as string) === "stopped") return;
       if ((outcome as string) === "unheard") {
         setNotice("I didn’t catch that.");
+        if (mic && !line.delivery.typed) setOtherMics(await mic.others());
       }
       // An empty clip joins the queue behind her last sentence, so this waits for her to finish.
       await player.say("", 1, "margaret");
       if (current()) move("idle");
     },
-    [move, onStopped, opening.id, player],
+    [mic, move, onStopped, opening.id, player],
   );
 
   /** Speaking over Margaret stops her mid-sentence, and she will remember it. */
@@ -172,6 +174,7 @@ export function Visit({ opening, player, mic: micAtStart, onMic, trainer, onStop
     cutIn.current = interrupt();
     mic.start();
     setNotice("");
+    setOtherMics([]);
     move("listening");
   }, [interrupt, mic, move]);
 
@@ -180,6 +183,11 @@ export function Visit({ opening, player, mic: micAtStart, onMic, trainer, onStop
     move("thinking");
     const recording = await mic.stop();
     if (left.current) return;
+    if (recording.silent) {
+      setNotice("Your microphone is silent.");
+      setOtherMics(await mic.others());
+      return move("idle");
+    }
     await send({ audio: recording.audio, delivery: { ...recording.delivery, cutIn: cutIn.current } });
   }, [mic, move, send]);
 
@@ -199,6 +207,20 @@ export function Visit({ opening, player, mic: micAtStart, onMic, trainer, onStop
     pressedAt.current = 0;
     if (held > TAP_MS) void endTalking();
   }, [endTalking]);
+
+  const changeMic = async (id: string) => {
+    try {
+      const opened = await Mic.open(id);
+      if (left.current) return opened.close();
+      mic?.close();
+      onMic(opened);
+      setMic(opened);
+      setNotice("");
+      setOtherMics([]);
+    } catch {
+      setNotice("That microphone didn’t open.");
+    }
+  };
 
   /** Asks for the microphone again if it was refused at the door. */
   const speakInstead = async () => {
@@ -312,6 +334,11 @@ export function Visit({ opening, player, mic: micAtStart, onMic, trainer, onStop
           {you && <p className="said-you"><span className="sr">You: </span>{you}</p>}
           {her && <p className="said-her"><span className="sr">Margaret: </span>{her}</p>}
           {notice && <p className="notice" role="alert">{notice}</p>}
+          {otherMics.length > 0 && (
+            <div className="row other-mics">
+              {otherMics.map((m) => <button key={m.id} onClick={() => void changeMic(m.id)}>Use {m.name}</button>)}
+            </div>
+          )}
         </div>
 
         {typing ? (

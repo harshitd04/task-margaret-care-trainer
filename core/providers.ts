@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { cachedTokens, type Model } from "./llm.ts";
 import { PROVIDERS, type ProviderName } from "./keys.ts";
-import { EAR_SAMPLE_RATE, PACE, realWords, someoneSpoke, toBase64, toWav } from "./sound.ts";
+import { EAR_SAMPLE_RATE, PACE, readyForEars, realWords, toBase64, toWav } from "./sound.ts";
 import type { Clip, Speech } from "./types.ts";
 
 // The hosted version: everything Margaret needs, from one key the visitor brings.
@@ -45,11 +45,12 @@ export function speechFor(provider: ProviderName, apiKey: string): Speech {
 function openRouterSpeech(client: OpenAI): Speech {
   return {
     async listen(samples) {
-      if (!someoneSpoke(samples)) return { text: "" };
+      const clear = readyForEars(samples);
+      if (!clear) return { text: "" };
       const reply = await client.post<{ text: string; usage?: { cost?: number } }>("/audio/transcriptions", {
         body: {
           model: "openai/gpt-transcribe",
-          input_audio: { data: toBase64(toWav(samples, EAR_SAMPLE_RATE)), format: "wav" },
+          input_audio: { data: toBase64(toWav(clear, EAR_SAMPLE_RATE)), format: "wav" },
           language: "en",
         },
       });
@@ -83,8 +84,9 @@ const MOOD_MANNER = { withdrawn: "Flat and hurt.", guarded: "Wary.", settled: "E
 function openAISpeech(client: OpenAI): Speech {
   return {
     async listen(samples) {
-      if (!someoneSpoke(samples)) return { text: "" };
-      const file = new File([toWav(samples, EAR_SAMPLE_RATE)], "line.wav", { type: "audio/wav" });
+      const clear = readyForEars(samples);
+      if (!clear) return { text: "" };
+      const file = new File([toWav(clear, EAR_SAMPLE_RATE)], "line.wav", { type: "audio/wav" });
       const reply = await client.audio.transcriptions.create({ model: "gpt-transcribe", file, language: "en" });
       return { text: realWords(reply.text), usd: (samples.length / EAR_SAMPLE_RATE / 60) * 0.0045 };
     },

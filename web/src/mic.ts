@@ -1,3 +1,4 @@
+import { DEAD_SILENCE, loudestMoment } from "../../core/sound.ts";
 import type { Delivery } from "../../core/types.ts";
 
 const SEND_RATE = 16_000;
@@ -8,6 +9,8 @@ const LONGEST_SECONDS = 55;
 export interface Recording {
   audio: Blob;
   delivery: Omit<Delivery, "cutIn">;
+  /** The microphone is muted, or is a socket with nothing in it. */
+  silent: boolean;
 }
 
 /**
@@ -25,15 +28,15 @@ export class Mic {
 
   private closed = false;
 
-  static async open(): Promise<Mic> {
+  static async open(deviceId?: string): Promise<Mic> {
     const mic = new Mic();
-    await mic.connect();
+    await mic.connect(deviceId);
     return mic;
   }
 
-  private async connect(): Promise<void> {
+  private async connect(deviceId?: string): Promise<void> {
     const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: 1 },
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: 1, ...(deviceId && { deviceId: { exact: deviceId } }) },
     });
     const context = new AudioContext();
     await context.audioWorklet.addModule("/recorder.js");
@@ -60,6 +63,16 @@ export class Mic {
     this.held += chunk.length;
     const limit = this.context.sampleRate * (this.recording ? LONGEST_SECONDS : LEAD_IN_SECONDS);
     while (this.held - this.chunks[0].length > limit) this.held -= this.chunks.shift()!.length;
+  }
+
+  /** The other microphones on this computer, without the duplicates Windows lists. */
+  async others(): Promise<{ id: string; name: string }[]> {
+    const track = this.stream.getAudioTracks()[0];
+    const all = await navigator.mediaDevices.enumerateDevices();
+    const mine = track?.label.replace(/^(Default|Communications) - /, "");
+    return all
+      .filter((d) => d.kind === "audioinput" && !["default", "communications"].includes(d.deviceId) && d.label !== mine)
+      .map((d) => ({ id: d.deviceId, name: d.label.replace(/ \(.*$/, "") || "other microphone" }));
   }
 
   start(): void {
@@ -91,6 +104,7 @@ export class Mic {
     return {
       audio: new Blob([toInt16(samples)], { type: "application/octet-stream" }),
       delivery: { seconds, louderBy, typed: false },
+      silent: loudestMoment(samples) < DEAD_SILENCE,
     };
   }
 

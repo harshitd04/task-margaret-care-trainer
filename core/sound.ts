@@ -4,25 +4,41 @@ export const EAR_SAMPLE_RATE = 16_000;
 /** How fast she speaks in each mood. */
 export const PACE: Record<Mood, number> = { withdrawn: 0.92, guarded: 0.92, settled: 0.94, warm: 0.92 };
 
-/** Speech models invent words when given silence, so quiet recordings stop here. */
-const QUIETEST_SPEECH = 0.004;
-export const someoneSpoke = (samples: Float32Array): boolean =>
-  samples.length >= EAR_SAMPLE_RATE * 0.3 && loudestMoment(samples) >= QUIETEST_SPEECH;
+/** Below this a microphone is muted or not really there. */
+export const DEAD_SILENCE = 0.0008;
+const CLEARLY_LOUD = 0.02;
+const COMFORTABLE = 0.1;
+
+/**
+ * Speech models invent words when given silence, so recordings with nobody in them
+ * stop here. Quiet microphones are common, so a voice counts if it stands out from
+ * the room behind it, and is then turned up before the model hears it.
+ */
+export function readyForEars(samples: Float32Array): Float32Array | null {
+  if (samples.length < EAR_SAMPLE_RATE * 0.3) return null;
+  const levels = levelsOf(samples).sort((a, b) => a - b);
+  const loudest = levels[levels.length - 1];
+  const room = levels[Math.floor(levels.length * 0.1)];
+  if (loudest < DEAD_SILENCE || (loudest < CLEARLY_LOUD && loudest < room * 2.5)) return null;
+  const gain = Math.min(60, COMFORTABLE / loudest);
+  return gain > 1 ? samples.map((v) => Math.max(-1, Math.min(1, v * gain))) : samples;
+}
 
 export const realWords = (text: string): string => (/[a-z0-9]/i.test(text) ? text.trim() : "");
 
-/** RMS of the loudest tenth of a second. */
-export function loudestMoment(samples: Float32Array): number {
+/** RMS of each tenth of a second. */
+function levelsOf(samples: Float32Array): number[] {
   const size = EAR_SAMPLE_RATE / 10;
-  let loudest = 0;
-  for (let start = 0; start < samples.length; start += size) {
+  const levels: number[] = [];
+  for (let start = 0; start + size <= samples.length; start += size) {
     let sum = 0;
-    const end = Math.min(start + size, samples.length);
-    for (let i = start; i < end; i++) sum += samples[i] ** 2;
-    loudest = Math.max(loudest, Math.sqrt(sum / (end - start)));
+    for (let i = start; i < start + size; i++) sum += samples[i] ** 2;
+    levels.push(Math.sqrt(sum / size));
   }
-  return loudest;
+  return levels;
 }
+
+export const loudestMoment = (samples: Float32Array): number => Math.max(0, ...levelsOf(samples));
 
 export const fromInt16 = (pcm: ArrayBuffer): Float32Array => Float32Array.from(new Int16Array(pcm), (v) => v / 32768);
 

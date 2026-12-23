@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { providerOf } from "../core/keys.ts";
 import { sameWords } from "../core/providers.ts";
 import { stepOutCard, TRAINER } from "../core/safety.ts";
-import { fromInt16, toBase64, toWav } from "../core/sound.ts";
+import { fromInt16, loudestMoment, readyForEars, toBase64, toWav } from "../core/sound.ts";
 
 const long = "a1B2".repeat(10);
 
@@ -22,6 +22,14 @@ test("the recorded safety messages still match the words on screen", () => {
 test("a voice that changes her words is caught, punctuation is not", () => {
   assert.ok(sameWords("I'm fine, thank you.", "I’m fine — thank you!"));
   assert.ok(!sameWords("I'm fine, thank you.", "I'm fine, thank you. Anything else?"));
+});
+
+test("a quiet voice is turned up, an empty room is not", () => {
+  const make = (level: (i: number) => number) => Float32Array.from({ length: 16_000 }, (_, i) => level(i) * Math.sin(i * 0.3));
+  const quiet = readyForEars(make((i) => (i > 5000 ? 0.003 : 0.0003)));
+  assert.ok(quiet && loudestMoment(quiet) > 0.05);
+  assert.equal(readyForEars(make(() => 0.0002)), null);
+  assert.equal(readyForEars(make(() => 0.004)), null);
 });
 
 test("sound survives the trip to WAV", () => {

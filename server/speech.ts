@@ -1,6 +1,6 @@
 import { env, pipeline } from "@huggingface/transformers";
 import { KokoroTTS } from "kokoro-js";
-import { EAR_SAMPLE_RATE, PACE, realWords, someoneSpoke, toBase64, toWav } from "../core/sound.ts";
+import { EAR_SAMPLE_RATE, PACE, readyForEars, realWords, toBase64, toWav } from "../core/sound.ts";
 import type { Clip, Mood, Speech } from "../core/types.ts";
 
 // Both directions of speech run on this machine. Audio is never saved or sent out.
@@ -52,8 +52,9 @@ export async function speak(
 
 async function listen(samples: Float32Array): Promise<{ text: string }> {
   if (!ear) throw new Error("Speech recognition is still loading.");
-  if (!someoneSpoke(samples)) return { text: "" };
-  const result = await ear(samples, {
+  const clear = readyForEars(samples);
+  if (!clear) return { text: "" };
+  const result = await ear(clear, {
     // About six tokens a second is the most real speech needs. Stops runaway repeats.
     max_new_tokens: Math.min(400, 12 + Math.ceil((samples.length / EAR_SAMPLE_RATE) * 6.5)),
   });
