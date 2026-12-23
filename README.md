@@ -1,4 +1,4 @@
-# Room 14: a visit with Margaret
+# Margaret Assignment
 
 A voice prototype for care students. You knock on a door and talk to Margaret Hale, a fictional 82-year-old with mild memory loss who does not want a shower. She answers out loud, remembers what you tell her, and warms up or shuts down depending on how you treat her. At the end you get short feedback on communication, consent and dignity.
 
