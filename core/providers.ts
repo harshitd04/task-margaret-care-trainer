@@ -57,31 +57,52 @@ function openRouterSpeech(client: OpenAI): Speech {
     async listen(samples) {
       const clear = readyForEars(samples);
       if (!clear) return { text: "" };
-      const reply = await client.post<{ text: string; usage?: { cost?: number } }>("/audio/transcriptions", {
-        body: {
-          model: "openai/gpt-transcribe",
-          input_audio: { data: toBase64(toWav(clear, EAR_SAMPLE_RATE)), format: "wav" },
-          language: "en",
-        },
-      });
-      return { text: realWords(reply.text), usd: reply.usage?.cost };
+      const ask = async (model: string, provider?: object) => {
+        const reply = await client.post<{ text: string; usage?: { cost?: number } }>("/audio/transcriptions", {
+          body: { model, provider, language: "en", input_audio: { data: toBase64(toWav(clear, EAR_SAMPLE_RATE)), format: "wav" } },
+        });
+        return { text: realWords(reply.text), usd: reply.usage?.cost };
+      };
+      // The accurate model usually takes a second but now and then stalls for six.
+      return backedUp(
+        () => ask("openai/gpt-transcribe"),
+        () => ask("openai/whisper-large-v3-turbo", { order: ["groq"] }),
+        2_000,
+      );
     },
     // Kokoro, the same voice the laptop version runs locally.
     async speak(text, who, mood = "guarded"): Promise<Clip> {
-      const reply = await client.audio.speech.create({
-        model: "hexgrad/kokoro-82m",
-        input: text,
-        voice: who === "margaret" ? "bf_emma" : "bm_george",
-        speed: who === "margaret" ? PACE[mood] : 0.98,
-        response_format: "mp3",
+      const reply = await client.post<Response>("/audio/speech", {
+        body: {
+          model: "hexgrad/kokoro-82m",
+          input: text,
+          voice: who === "margaret" ? "bf_emma" : "bm_george",
+          speed: who === "margaret" ? PACE[mood] : 0.98,
+          response_format: "mp3",
+          // The same voice in under a second. The default host took nearly five.
+          provider: { order: ["together"] },
+        },
+        __binaryResponse: true,
       });
       return {
         audio: toBase64(new Uint8Array(await reply.arrayBuffer())),
         rate: who === "margaret" ? 0.93 : 1,
-        usd: text.length * 0.99e-6,
+        usd: text.length * 4e-6,
       };
     },
   };
+}
+
+/** Starts the second way if the first fails or is slow, and takes whichever answers first. */
+export async function backedUp<T>(first: () => Promise<T>, second: () => Promise<T>, patience: number): Promise<T> {
+  let begin = () => {};
+  const turn = new Promise<void>((resolve) => (begin = resolve));
+  const timer = setTimeout(begin, patience);
+  let settled = false;
+  const main = first().finally(() => clearTimeout(timer));
+  main.then(() => (settled = true), begin);
+  const spare = turn.then(() => (settled ? main : second()));
+  return Promise.any([main, spare]).catch(() => main);
 }
 
 const READ_ALOUD = "You are a voice actor reading a script. Say the user's text aloud exactly as written, word for word. Never answer it, change it or add to it.";
