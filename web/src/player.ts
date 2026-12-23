@@ -1,7 +1,7 @@
 /** Plays Margaret's sentences back to back and reports when each one starts. */
 export class Player {
   private context!: AudioContext;
-  private room!: AudioNode;
+  private softened!: AudioNode;
   private meter!: AnalyserNode;
   private samples = new Uint8Array(512);
   private chain: Promise<void> = Promise.resolve();
@@ -21,20 +21,13 @@ export class Player {
     this.meter.fftSize = 512;
     this.meter.connect(this.context.destination);
 
-    // A little of the room around her, so she isn't speaking from inside the laptop.
-    const input = this.context.createGain();
+    // Takes the edge off her consonants. No reverb: on a recording it sounds like an echo.
     const soften = this.context.createBiquadFilter();
     soften.type = "highshelf";
     soften.frequency.value = 4500;
     soften.gain.value = -4;
-    const echo = this.context.createConvolver();
-    echo.buffer = this.smallRoom();
-    const echoLevel = this.context.createGain();
-    echoLevel.gain.value = 0.16;
-    input.connect(soften);
     soften.connect(this.meter);
-    soften.connect(echo).connect(echoLevel).connect(this.meter);
-    this.room = input;
+    this.softened = soften;
   }
 
   get speaking(): boolean {
@@ -88,7 +81,7 @@ export class Player {
         waver.connect(depth).connect(source.detune);
         waver.start();
         source.addEventListener("ended", () => waver.stop());
-        source.connect(this.room);
+        source.connect(this.softened);
       } else {
         source.connect(this.meter);
       }
@@ -128,23 +121,11 @@ export class Player {
         tone.frequency.exponentialRampToValueAtTime(pitch * 0.6, now + offset + 0.09);
         envelope.gain.setValueAtTime(level, now + offset);
         envelope.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.13);
-        tone.connect(envelope).connect(this.room);
+        tone.connect(envelope).connect(this.softened);
         tone.start(now + offset);
         tone.stop(now + offset + 0.15);
       }
     }
     await new Promise((r) => setTimeout(r, 950));
-  }
-
-  private smallRoom(): AudioBuffer {
-    const { sampleRate } = this.context;
-    const buffer = this.context.createBuffer(2, sampleRate * 0.35, sampleRate);
-    for (let side = 0; side < 2; side++) {
-      const data = buffer.getChannelData(side);
-      for (let i = 0; i < data.length; i++) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 4;
-      }
-    }
-    return buffer;
   }
 }
