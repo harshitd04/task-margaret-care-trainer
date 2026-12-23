@@ -1,7 +1,7 @@
 // The hosted version. The whole visit runs in this tab with the visitor's own key,
 // so there is no server to trust with it. Mirrors the functions in api.ts.
 import OpenAI from "openai";
-import { PROVIDERS } from "../../core/keys.ts";
+import { PROVIDERS, type ProviderName } from "../../core/keys.ts";
 import { OPENING } from "../../core/margaret.ts";
 import { modelFor, readerFor, speechFor } from "../../core/providers.ts";
 import { stepOutCard, TRAINER } from "../../core/safety.ts";
@@ -11,7 +11,7 @@ import type { Clip, DebriefReply, Delivery, Health, Speech, StepOut, TurnEvent }
 import { savedKey } from "./key.ts";
 
 /** Recorded ahead of time, so a distressed student never waits on a provider. */
-const recorded = fetch("/safety-voice.json")
+const recorded = fetch("/recorded-lines.json")
   .then((r) => r.json() as Promise<Record<string, string>>)
   .catch(() => ({}) as Record<string, string>);
 
@@ -19,12 +19,13 @@ let session: Session | undefined;
 let speech: Speech | undefined;
 const openings = new Map<string, Promise<Clip>>();
 
-function withRecordings(provider: Speech): Speech {
+/** Margaret's recorded first words are in OpenRouter's voice, so with OpenAI she says them live. */
+function withRecordings(live: Speech, provider: ProviderName): Speech {
   return {
-    listen: provider.listen,
+    listen: live.listen,
     async speak(text, who, mood) {
-      const audio = who === "app" ? (await recorded)[text] : undefined;
-      return audio ? { audio, rate: 1 } : provider.speak(text, who, mood);
+      const audio = who === "app" || provider === "openrouter" ? (await recorded)[text] : undefined;
+      return audio ? { audio, rate: who === "margaret" ? 0.93 : 1 } : live.speak(text, who, mood);
     },
   };
 }
@@ -53,7 +54,7 @@ export async function startVisit() {
   const saved = savedKey();
   if (!saved) throw new Error("Add your key first.");
   const { key, provider } = saved;
-  speech = withRecordings(speechFor(provider, key));
+  speech = withRecordings(speechFor(provider, key), provider);
   session = newSession(modelFor(provider, key), TRAINER, readerFor(provider, key));
   if (!openings.has(key)) openings.set(key, speech.speak(OPENING, "margaret", "guarded"));
   try {

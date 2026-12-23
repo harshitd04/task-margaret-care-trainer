@@ -32,7 +32,7 @@ Set `TRAINER_CONTACT` in `.env` to the person a distressed student should be sen
 Import the repository in Vercel and deploy. `vercel.json` sets everything, and there are no environment variables to add. It is a static site: the whole visit runs in the visitor's browser, so there is no server that could see a key.
 
 - The key stays in the browser tab and is forgotten when it closes. The page's security headers let it talk to OpenRouter and OpenAI and nowhere else.
-- A 14-line visit costs the visitor about 1 cent with OpenRouter or 20 cents with OpenAI, whose voice is the expensive part.
+- A 14-line visit costs the visitor about 2 cents with OpenRouter or 20 cents with OpenAI, whose voice is the expensive part.
 - To try it locally: `npx vite web --mode online`
 
 ## Using it
@@ -63,7 +63,7 @@ npm run verify      types, tests and build in one go. Run this after any change
 npm test            rules, safety list and staged failures, no key needed
 npm run rehearse    six scripted students against the real model, about 1 cent
                     set REHEARSE_WITH=openrouter or openai to try the hosted models
-npm run record-safety    records the hosted safety messages again if their wording changes
+npm run record-lines    records the hosted version's fixed lines again if their wording changes
 npm run check       types
 npm run dev         restarts the server and reloads the page as you edit
 ```
@@ -84,6 +84,8 @@ With `npm start` running, a script can run a whole visit. The shapes are in `cor
 ```
 curl -N localhost:5180/api/visit/ID/line -F "text=Good morning Margaret, may I come in?" -F "delivery={\"seconds\":0,\"louderBy\":0,\"cutIn\":false,\"typed\":true}"
 ```
+
+To drive the page itself, in either version: `<html data-screen>` is `door`, `visit`, `stopped` or `feedback`, and during a visit `.visit[data-status]` is `idle`, `listening`, `thinking`, `speaking` or `finishing`. Every control has a text name, and the Speak button works with a plain click.
 
 Errors come back as `{ "message": "..." }`, worded so the page can show them as they are.
 

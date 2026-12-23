@@ -1,0 +1,14 @@
+name: verify
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # The scripts being skipped only fetch the laptop voice engine, which no test uses.
+      - run: npm ci --ignore-scripts
+      - run: npm run verify

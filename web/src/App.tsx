@@ -38,6 +38,8 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    // The one place that says which screen is showing, for tests, scripts and assistive tools.
+    document.documentElement.dataset.screen = stage.at;
     window.scrollTo(0, 0);
   }, [stage.at]);
 
@@ -121,7 +123,7 @@ export function App() {
         )}
         {trouble && <p className="problem" role="alert">{trouble}</p>}
         {typeof health !== "string" && (
-          <p className="small">Margaret is fictional and her voice is computer-made. {health.privacy}, so never mention a real resident.</p>
+          <p className="small">Margaret and her voice aren’t real. {health.privacy}, so never mention a real resident.</p>
         )}
       </section>
       <Door open={doorOpen} />

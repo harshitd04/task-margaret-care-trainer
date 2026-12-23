@@ -15,7 +15,7 @@
     "test": "node --test \"test/*.test.ts\"",
     "check": "tsc --noEmit",
     "verify": "npm run check && npm test && npm run build && npm run build:online",
-    "record-safety": "node scripts/record-safety.ts",
+    "record-lines": "node scripts/record-lines.ts",
     "rehearse": "node --env-file-if-exists=.env scripts/rehearse.ts"
   },
   "dependencies": {

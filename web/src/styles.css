@@ -57,7 +57,8 @@ button.primary:hover:not(:disabled) { background: var(--deep); }
 .key-settings .problem { margin: 0; }
 .key-settings .primary { padding: 0.55rem 1.1rem; font-size: 1rem; }
 .promise, .get-key { font-size: 0.95rem; color: var(--ink-soft); }
-.get-key a { color: var(--green); font-weight: 600; margin-right: 0.3rem; }
+.get-key li { display: flex; align-items: center; justify-content: space-between; min-height: 2.6rem; border-top: 1px solid var(--line); }
+.get-key a { padding: 0.5rem 0; color: var(--green); font-weight: 600; margin-right: 0.3rem; }
 
 .door { width: 100%; height: calc(100dvh - 26px); max-height: 860px; align-self: end; margin-bottom: 26px; overflow: visible; }
 .door-number { font-size: 34px; font-weight: 700; fill: #5f4433; }
@@ -131,6 +132,9 @@ button.primary:hover:not(:disabled) { background: var(--deep); }
 .talk.is-speaking { background: transparent; color: #fff; border: 2px solid var(--marigold); }
 .talk.is-speaking:hover { background: rgb(220 160 58 / 0.18); }
 .talk:disabled { background: #2b524c; color: #fff; opacity: 1; }
+.waveform { display: flex; align-items: center; gap: 3px; height: 34px; min-width: 0; overflow: hidden; justify-content: flex-end; }
+.waveform i { flex: none; width: 4px; height: 4px; border-radius: 2px; background: var(--green); }
+.talk.is-listening { justify-content: space-between; padding: 0 1.4rem; }
 .controls .send { background: var(--marigold); min-width: 5.4rem; }
 .controls .swap { width: 4.4rem; flex: none; padding: 0; background: #2b524c; color: #fff; }
 .controls .swap:hover:not(:disabled) { background: #3a675f; }
@@ -152,7 +156,6 @@ button.primary:hover:not(:disabled) { background: var(--deep); }
 .moves li::before { display: inline-block; width: 1.1rem; font-weight: 700; }
 .moves .good::before { content: "+"; color: #22695c; }
 .moves .bad::before { content: "−"; color: var(--brick); }
-.trainer-view .why { color: var(--ink-soft); margin-top: 0.25rem; }
 .trainer-view dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 1rem; }
 .trainer-view dd { text-align: right; }
 
@@ -198,7 +201,9 @@ summary { cursor: pointer; font-weight: 600; }
   .talkbar { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; min-height: 15rem; align-content: space-between; }
   .scene-actions { left: 0.75rem; right: 0.75rem; justify-content: flex-end; gap: 0.4rem; }
   .scene-actions button { padding: 0.45rem 0.7rem; font-size: 0.9rem; }
-  .trainer-view { left: 0.75rem; right: 0.75rem; width: auto; }
+  /* Low, so Margaret's face stays in view. */
+  .trainer-view { top: auto; bottom: 0.75rem; left: 0.75rem; right: 0.75rem; width: auto; max-height: 42%; }
+  .check-in ~ .trainer-view, .scene:has(.check-in) .trainer-view { display: none; }
   .point { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -51,7 +51,7 @@ app.get("/api/health", (c) =>
     detail,
     trainer: config.trainer,
     online: false,
-    privacy: "What you say goes to online speech and language models",
+    privacy: "What you say goes online",
   }),
 );
 

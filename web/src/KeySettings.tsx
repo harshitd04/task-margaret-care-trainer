@@ -35,7 +35,7 @@ export function KeySettings({ onClose }: { onClose: () => void }) {
           value={draft} onChange={(e) => setDraft(e.target.value)}
         />
         {problem && <p className="problem" role="alert">{problem}</p>}
-        <p className="promise">Stays in this tab and is forgotten when you close it. We never see it.</p>
+        <p className="promise">Stays in this tab. We never see it.</p>
         <div className="row">
           <button className="primary" disabled={checking || !draft.trim()}>{checking ? "Checking" : "Use this key"}</button>
           {saved && <button type="button" onClick={() => { forgetKey(); dialog.current?.close(); }}>Forget key</button>}
@@ -43,7 +43,7 @@ export function KeySettings({ onClose }: { onClose: () => void }) {
         </div>
         <ul className="get-key">
           {Object.values(PROVIDERS).map((p) => (
-            <li key={p.title}><a href={p.getKey} target="_blank" rel="noreferrer">Get an {p.title} key</a> about {p.perVisit} a visit</li>
+            <li key={p.title}><a href={p.getKey} target="_blank" rel="noreferrer">Get an {p.title} key</a> {p.perVisit} a visit</li>
           ))}
         </ul>
       </form>

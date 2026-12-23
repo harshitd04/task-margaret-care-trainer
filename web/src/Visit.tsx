@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BehindTheScenes, DebriefReply, Delivery, Mood, StepOut, TurnEvent } from "../../core/types.ts";
 import { finishVisit, sendLine, stopVisit } from "./backend.ts";
+import { curly } from "./labels.ts";
 import { MargaretInRoom } from "./Margaret.tsx";
 import { Mic } from "./mic.ts";
 import type { Player } from "./player.ts";
 import { TrainerView } from "./TrainerView.tsx";
+import { Waveform } from "./Waveform.tsx";
 
 export interface Said {
   who: "you" | "margaret";
@@ -312,6 +314,7 @@ export function Visit({ opening, player, mic: micAtStart, onMic, trainer, onStop
 
   return (
     <main className="visit" data-status={status}>
+      <h1 className="sr">Margaret’s room</h1>
       <div className="scene">
         <MargaretInRoom mood={mood} player={player} />
         <div className="scene-actions">
@@ -331,8 +334,8 @@ export function Visit({ opening, player, mic: micAtStart, onMic, trainer, onStop
 
       <div className="talkbar">
         <div className="captions" aria-live="polite">
-          {you && <p className="said-you"><span className="sr">You: </span>{you}</p>}
-          {her && <p className="said-her"><span className="sr">Margaret: </span>{her}</p>}
+          {you && <p className="said-you"><span className="sr">You: </span>{curly(you)}</p>}
+          {her && <p className="said-her"><span className="sr">Margaret: </span>{curly(her)}</p>}
           {notice && <p className="notice" role="alert">{notice}</p>}
           {otherMics.length > 0 && (
             <div className="row other-mics">
@@ -360,7 +363,7 @@ export function Visit({ opening, player, mic: micAtStart, onMic, trainer, onStop
               onClick={(e) => { if (e.detail === 0) { press(); pressedAt.current = 0; } }}
               onContextMenu={(e) => e.preventDefault()}
             >
-              {busy ? <Waiting /> : status === "listening" ? "Send" : <><MicIcon />Speak</>}
+              {busy ? <Waiting /> : status === "listening" ? <>{mic && <Waveform mic={mic} />}Send</> : <><MicIcon />Speak</>}
             </button>
             <button className="swap" onClick={() => setTyping(true)} disabled={status === "listening"} aria-label="Type instead" title="Type instead"><KeyboardIcon /></button>
           </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { DebriefReply, FeedbackPoint } from "../../core/types.ts";
 import { feedbackVoice, forgetVisit } from "./backend.ts";
-import { MOOD_WORD } from "./labels.ts";
+import { curly, MOOD_WORD } from "./labels.ts";
 import type { Player } from "./player.ts";
 import type { Said } from "./Visit.tsx";
 
@@ -32,22 +32,22 @@ export function Feedback({ id, reply, said, player, onAgain }: Props) {
   return (
     <main className="feedback">
       <article>
-        <h1 ref={heading} tabIndex={-1}>{debrief.opening}</h1>
+        <h1 ref={heading} tabIndex={-1}>{curly(debrief.opening)}</h1>
         <Journey journey={journey} />
         <Point name="Communication" point={debrief.communication} />
         <Point name="Consent" point={debrief.consent} />
         <Point name="Dignity" point={debrief.dignity} />
-        <p className="practise"><span className="sr">Practise this next: </span>{debrief.practise}</p>
+        <p className="practise"><span className="sr">Practise this next: </span>{curly(debrief.practise)}</p>
         <details>
           <summary>Conversation</summary>
           <ol className="transcript">
             {said.map((line, i) => (
-              <li key={i} className={line.who}><b>{line.who === "you" ? "You" : "Margaret"}</b> {line.text}</li>
+              <li key={i} className={line.who}><b>{line.who === "you" ? "You" : "Margaret"}</b> {curly(line.text)}</li>
             ))}
           </ol>
         </details>
         <footer>
-          <p>Written by a language model. Talk it through with your trainer.</p>
+          <p>Written by a language model.</p>
           <div className="row">
             <button className="primary" onClick={onAgain}>Visit Margaret again</button>
             <button onClick={() => window.print()}>Print</button>
@@ -63,9 +63,9 @@ function Point({ name, point }: { name: string; point: FeedbackPoint }) {
     <section className="point">
       <h2>{name}</h2>
       <div>
-        {point.quote && <blockquote><span className="sr">You said: </span>“{point.quote}”</blockquote>}
-        <p>{point.went}</p>
-        <p className="next"><span className="sr">Next time: </span>{point.tryNext}</p>
+        {point.quote && <blockquote><span className="sr">You said: </span>“{curly(point.quote)}”</blockquote>}
+        <p>{curly(point.went)}</p>
+        <p className="next"><span className="sr">Next time: </span>{curly(point.tryNext)}</p>
       </div>
     </section>
   );
@@ -128,7 +128,7 @@ function Journey({ journey }: { journey: DebriefReply["journey"] }) {
       <p className="picked" aria-live="polite">
         {picked === 0 ? "When you knocked" : (
           <>
-            <b>{change > 0 ? "She eased a little" : change < 0 ? "She pulled back" : "No change"}</b> when you said “{step.line}”
+            <b>{change > 0 ? "She eased a little" : change < 0 ? "She pulled back" : "No change"}</b> when you said “{curly(step.line)}”
           </>
         )}
       </p>

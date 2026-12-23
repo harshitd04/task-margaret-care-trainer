@@ -23,7 +23,7 @@ export function TrainerView({ behind, mood, startingTrust }: Props) {
 }
 
 function LastLine({ behind }: { behind: BehindTheScenes }) {
-  const { approach, why, remembers, wordsPerMinute, timings, meter } = behind;
+  const { approach, remembers, wordsPerMinute, timings, meter } = behind;
   return (
     <>
       {approach.length > 0 && (
@@ -31,7 +31,6 @@ function LastLine({ behind }: { behind: BehindTheScenes }) {
           {approach.map((a) => <li key={a} className={PLAIN[a]?.good ? "good" : "bad"}>{PLAIN[a]?.text ?? a}</li>)}
         </ul>
       )}
-      {why && <p className="why">{why}</p>}
       {remembers.length > 0 && (
         <>
           <h2>She remembers</h2>

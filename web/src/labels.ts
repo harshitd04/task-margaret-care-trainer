@@ -35,3 +35,7 @@ export const MOOD_WORD: Record<Mood, string> = {
 };
 
 export const money = (usd: number) => (usd < 0.01 ? `${(usd * 100).toFixed(2)}¢` : `$${usd.toFixed(3)}`);
+
+/** Models and transcripts write straight quotes. The rest of the page doesn't. */
+export const curly = (text: string) =>
+  text.replace(/(^|[\s(\[])"/g, "$1“").replace(/"/g, "”").replace(/(^|[\s(\[“])'(?=\S)/g, "$1‘").replace(/'/g, "’");
