@@ -11,11 +11,12 @@ import { STARTING_TRUST } from "../core/trust.ts";
 import type { Clip, Health, TurnEvent } from "../core/types.ts";
 import { config } from "./config.ts";
 import { findSession, forgetSession, openSession } from "./sessions.ts";
-import { loadSpeech, localSpeech, prepare, speak } from "./speech.ts";
+import { loadSpeech, laptopSpeech, prepare, speak } from "./speech.ts";
 
 const app = new Hono();
 let speech: Health["speech"] = "loading";
 let detail = "Starting up";
+const ableToRun = config.apiKey !== "" && (config.groqKey !== "" || config.openaiKey !== "");
 let opening: Clip | null = null;
 
 loadSpeech((line) => {
@@ -44,13 +45,13 @@ app.onError((error, c) => {
 
 app.get("/api/health", (c) =>
   c.json<Health>({
-    ready: speech === "ready" && config.apiKey !== "",
-    hasKey: config.apiKey !== "",
+    ready: speech === "ready" && ableToRun,
+    hasKey: ableToRun,
     speech,
     detail,
     trainer: config.trainer,
     online: false,
-    privacy: "What you say goes to an online LLM as text",
+    privacy: "What you say goes to online speech and language models",
   }),
 );
 
@@ -100,7 +101,7 @@ app.post("/api/visit/:id/line", async (c) => {
     const send = (event: TurnEvent) => out.write(JSON.stringify(event) + "\n");
     try {
       const input = { samples, text: typeof text === "string" ? text : undefined, delivery: delivery.data };
-      for await (const event of takeTurn(session, input, stop.signal, localSpeech)) await send(event);
+      for await (const event of takeTurn(session, input, stop.signal, laptopSpeech)) await send(event);
     } catch (error) {
       console.error("Line failed:", (error as Error).message);
       await send({
@@ -148,4 +149,4 @@ app.use("/*", serveStatic({ root: "./dist" }));
 
 // Local only: the microphone needs localhost or https, and nothing here has a login.
 serve({ fetch: app.fetch, port: config.port, hostname: "127.0.0.1" });
-if (!config.apiKey) console.warn("No DEEPSEEK_API_KEY found. Copy .env.example to .env and add one.");
+if (!ableToRun) console.warn("A key is missing. Copy .env.example to .env and fill it in.");

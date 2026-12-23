@@ -1,5 +1,5 @@
 import { newSession, type Session } from "../core/session.ts";
-import { config, deepseek } from "./config.ts";
+import { config, deepseek, quickReader } from "./config.ts";
 
 const sessions = new Map<string, Session>();
 const ONE_HOUR = 3_600_000;
@@ -9,7 +9,7 @@ setInterval(() => {
 }, 60_000).unref();
 
 export function openSession(): Session {
-  const session = newSession(deepseek, config.trainer);
+  const session = newSession(deepseek, config.trainer, quickReader);
   sessions.set(session.id, session);
   return session;
 }

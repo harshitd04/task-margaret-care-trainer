@@ -118,3 +118,19 @@ test("if her answer fails, the line is undone so it can be said again", async ()
   assert.equal(session.lines.length, 1);
   assert.equal(session.reads.length, 0);
 });
+
+test("a hint of distress from the quick reader is read again by the main model", async () => {
+  const session = newSession(model, "Sam", { ...model, name: "quick" });
+  script = [{ json: { ...calm, distress: "unsure" } }, { json: { ...calm, distress: "clear" } }];
+  assert.deepEqual(types(await say(session, "She sounds like my nan.")), ["heard", "step-out", "done"]);
+  assert.equal(calls, 2);
+});
+
+test("an ordinary line is read once, and a failed quick reader is covered", async () => {
+  const session = newSession(model, "Sam", { ...model, name: "quick" });
+  script = [{ json: calm }, { say: "Hello." }];
+  await say(session, "Hello.");
+  assert.equal(calls, 2);
+  script = [{ fail: 400 }, { json: calm }, { say: "Hello." }];
+  assert.ok(types(await say(session, "Hello.")).includes("says"));
+});

@@ -5,6 +5,8 @@ const SEND_RATE = 16_000;
 /** Kept from just before the button press, so the first syllable isn't clipped. */
 const LEAD_IN_SECONDS = 0.3;
 const LONGEST_SECONDS = 55;
+/** Where the browser remembers which microphone someone switched to. */
+const CHOSEN = "microphone";
 
 export interface Recording {
   audio: Blob;
@@ -30,7 +32,12 @@ export class Mic {
 
   static async open(deviceId?: string): Promise<Mic> {
     const mic = new Mic();
-    await mic.connect(deviceId);
+    const usual = localStorage.getItem(CHOSEN) ?? undefined;
+    if (deviceId) await mic.connect(deviceId);
+    // The one picked last time may be unplugged today.
+    else if (usual) await mic.connect(usual).catch(() => mic.connect());
+    else await mic.connect();
+    if (deviceId) localStorage.setItem(CHOSEN, deviceId);
     return mic;
   }
 

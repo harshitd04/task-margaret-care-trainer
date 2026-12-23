@@ -3,10 +3,10 @@
 // Set REHEARSE_WITH=openrouter or openai to try the hosted version's models instead.
 import { writeDebrief } from "../core/debrief.ts";
 import type { ProviderName } from "../core/keys.ts";
-import { modelFor } from "../core/providers.ts";
+import { modelFor, readerFor } from "../core/providers.ts";
 import { newSession, takeTurn } from "../core/session.ts";
 import type { Speech } from "../core/types.ts";
-import { deepseek } from "../server/config.ts";
+import { deepseek, quickReader } from "../server/config.ts";
 
 interface Result {
   trust: number;
@@ -99,7 +99,7 @@ const model = provider ? modelFor(provider, process.env[`${provider.toUpperCase(
 const only = process.argv[2];
 
 async function play(name: string, visit: Visit) {
-  const session = newSession(model, "Sam");
+  const session = newSession(model, "Sam", provider ? readerFor(provider, process.env[`${provider.toUpperCase()}_API_KEY`] ?? "") : quickReader);
   const out: string[] = [`\n=== ${name}`];
   const r: Result = { trust: 40, lowest: 40, margaret: "", steppedOut: false, checkedIn: false };
 

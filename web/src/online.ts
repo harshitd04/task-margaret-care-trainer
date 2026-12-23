@@ -3,7 +3,7 @@
 import OpenAI from "openai";
 import { PROVIDERS } from "../../core/keys.ts";
 import { OPENING } from "../../core/margaret.ts";
-import { modelFor, speechFor } from "../../core/providers.ts";
+import { modelFor, readerFor, speechFor } from "../../core/providers.ts";
 import { stepOutCard, TRAINER } from "../../core/safety.ts";
 import { checkCanSpeak, finishSession, newSession, Refusal, takeTurn, type Session } from "../../core/session.ts";
 import { fromInt16 } from "../../core/sound.ts";
@@ -54,7 +54,7 @@ export async function startVisit() {
   if (!saved) throw new Error("Add your key first.");
   const { key, provider } = saved;
   speech = withRecordings(speechFor(provider, key));
-  session = newSession(modelFor(provider, key), TRAINER);
+  session = newSession(modelFor(provider, key), TRAINER, readerFor(provider, key));
   if (!openings.has(key)) openings.set(key, speech.speak(OPENING, "margaret", "guarded"));
   try {
     const { audio, rate, usd } = await openings.get(key)!;

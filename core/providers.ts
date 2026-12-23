@@ -37,6 +37,16 @@ export function modelFor(provider: ProviderName, apiKey: string): Model {
   };
 }
 
+/** OpenRouter can reach a much quicker model for reading each line. OpenAI's is quick already. */
+export function readerFor(provider: ProviderName, apiKey: string): Model | undefined {
+  if (provider !== "openrouter") return undefined;
+  return {
+    ...modelFor(provider, apiKey),
+    name: "openai/gpt-oss-120b",
+    settings: { reasoning: { effort: "low" }, usage: { include: true }, provider: { data_collection: "deny", order: ["groq", "cerebras"] } },
+  };
+}
+
 export function speechFor(provider: ProviderName, apiKey: string): Speech {
   const client = clientFor(provider, apiKey);
   return provider === "openrouter" ? openRouterSpeech(client) : openAISpeech(client);

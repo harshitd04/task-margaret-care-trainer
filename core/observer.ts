@@ -82,6 +82,6 @@ export function readStudent(
       },
     ],
     meter,
-    { maxTokens: 220, temperature: 0, signal, timeout: 8_000 },
+    { maxTokens: 700, temperature: 0, signal, timeout: 8_000 },
   );
 }

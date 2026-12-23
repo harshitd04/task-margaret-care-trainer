@@ -19,7 +19,7 @@ export function readyForEars(samples: Float32Array): Float32Array | null {
   const levels = levelsOf(samples).sort((a, b) => a - b);
   const loudest = levels[levels.length - 1];
   const room = levels[Math.floor(levels.length * 0.1)];
-  if (loudest < DEAD_SILENCE || (loudest < CLEARLY_LOUD && loudest < room * 2.5)) return null;
+  if (loudest < DEAD_SILENCE || (loudest < CLEARLY_LOUD && loudest < room * 1.8)) return null;
   const gain = Math.min(60, COMFORTABLE / loudest);
   return gain > 1 ? samples.map((v) => Math.max(-1, Math.min(1, v * gain))) : samples;
 }

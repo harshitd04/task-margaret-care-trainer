@@ -133,7 +133,7 @@ export function App() {
 function whyNotReady(health: Health | "waiting" | "unreachable"): string {
   if (health === "waiting") return "";
   if (health === "unreachable") return "The app’s server isn’t running. Start it with npm start.";
-  if (!health.hasKey && !health.online) return "Add DEEPSEEK_API_KEY to the .env file and restart.";
+  if (!health.hasKey && !health.online) return "Add the keys listed in .env.example to .env and restart.";
   if (health.speech === "failed") return `The speech models did not load: ${health.detail}`;
   return "";
 }

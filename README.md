@@ -6,12 +6,12 @@ There are two versions of the same app:
 
 | | Speech | Language model | Key |
 |---|---|---|---|
-| **On a laptop** (`npm start`) | Runs on the laptop | An online LLM | Yours, in `.env` |
+| **On a laptop** (`npm start`) | Hears through Groq and OpenAI, speaks on the laptop | DeepSeek and Groq | Yours, in `.env` |
 | **Hosted** (Vercel) | The visitor's provider | The visitor's provider | Each visitor adds their own OpenRouter or OpenAI key |
 
 ## Run it on a laptop
 
-You need Node.js 22.18 or newer, a microphone, an LLM API key (see `.env.example`), and Chrome or Edge.
+You need Node.js 22.18 or newer, a microphone, the API keys listed in `.env.example`, and Chrome or Edge.
 
 ```
 npm install
@@ -21,7 +21,7 @@ copy .env.example .env      (macOS or Linux: cp .env.example .env)
 Put your key in `.env`, then:
 
 ```
-npm run setup     downloads the two speech models once, about 390 MB
+npm run setup     downloads Margaret's voice once, about 325 MB
 npm start         then open http://localhost:5180
 ```
 
@@ -47,9 +47,9 @@ Import the repository in Vercel and deploy. `vercel.json` sets everything, and t
 
 | Step | Where | What it does |
 |---|---|---|
-| 1. Listen | this computer | Moonshine turns speech into text. The browser measures pace, loudness and interruptions. |
+| 1. Listen | `server/ears.ts` | Groq's Whisper turns speech into text in about a quarter of a second. When it is unsure, OpenAI's slower, more accurate model hears the same line. The browser measures pace, loudness and interruptions. |
 | 2. Word list | `core/safety.ts` | Catches plain statements of distress or danger before any model is called. |
-| 3. Observer | `core/observer.ts` | One LLM call names what the student did and whether they are all right. |
+| 3. Observer | `core/observer.ts` | A quick model names what the student did and whether they are all right. At any hint of distress the main model reads the line again and decides. |
 | 4. Rules | `core/trust.ts` | Fixed arithmetic turns those labels into Margaret's trust and mood. |
 | 5. Margaret | `core/margaret.ts` | A second LLM call plays her, given only what she would share at that level of trust. |
 | 6. Speak | this computer | Kokoro voices each sentence as soon as it is written. |
@@ -89,8 +89,8 @@ Errors come back as `{ "message": "..." }`, worded so the page can show them as 
 
 ## Data
 
-Visits live in memory and are deleted once feedback has been given, or cleared after an hour. On a laptop, audio is never written to disk or sent anywhere, and the text of the conversation goes to the LLM provider. In the hosted version, both the student's voice and the text go to the provider whose key they added. Margaret, Rowan Court and everyone she mentions are made up.
+Visits live in memory and are deleted once feedback has been given, or cleared after an hour. Audio is never written to disk. On a laptop, the student's voice goes to Groq, and to OpenAI when Groq is unsure, and the text goes to DeepSeek and Groq. In the hosted version, both the student's voice and the text go to the provider whose key they added. Margaret, Rowan Court and everyone she mentions are made up.
 
 ## Credits
 
-[Kokoro 82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) (voice), [Moonshine base](https://huggingface.co/onnx-community/moonshine-base-ONNX) (speech recognition), [DeepSeek V4.1 Flash](https://api-docs.deepseek.com) (language), Atkinson Hyperlegible Next (type). Margaret's behaviour draws on the Alzheimer's Society's advice for [when a person with dementia doesn't want to wash](https://www.alzheimers.org.uk/get-support/daily-living/washing-changing-refusal).
+[Kokoro 82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) (voice), Whisper large v3 turbo on [Groq](https://console.groq.com/docs/speech-to-text) and gpt-transcribe (speech recognition), gpt-oss-120b (reading each line), [DeepSeek V4.1 Flash](https://api-docs.deepseek.com) (language), Atkinson Hyperlegible Next (type). Margaret's behaviour draws on the Alzheimer's Society's advice for [when a person with dementia doesn't want to wash](https://www.alzheimers.org.uk/get-support/daily-living/washing-changing-refusal).

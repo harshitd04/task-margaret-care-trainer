@@ -25,6 +25,8 @@ interface Read {
 export interface Session {
   id: string;
   model: Model;
+  /** Reads what the student did. A quicker model than Margaret's, where there is one. */
+  reader: Model;
   /** Who a distressed student is sent to. */
   trainer: string;
   lines: Line[];
@@ -44,9 +46,10 @@ const SUGGEST_FINISH_AFTER = 14;
 /** Hard stop, so a visit left open cannot run up a bill. */
 const MOST_LINES = 40;
 
-export const newSession = (model: Model, trainer: string): Session => ({
+export const newSession = (model: Model, trainer: string, reader = model): Session => ({
   id: crypto.randomUUID(),
   model,
+  reader,
   trainer,
   lines: [{ who: "margaret", text: OPENING }],
   reads: [],
@@ -101,6 +104,28 @@ const UNREAD: Reading = {
   leaving: false,
 };
 
+/**
+ * The quick reader handles ordinary lines. It notices distress but tends to call it
+ * "unsure", so at any hint of it the main model reads the line again and decides.
+ */
+export async function readCarefully(session: Session, text: string, signal: AbortSignal): Promise<Reading> {
+  const read = (model: Model) => readStudent(model, session.lines, text, session.meter, signal);
+  if (session.reader === session.model) return read(session.model);
+  const quick = await read(session.reader).catch((error) => {
+    if (signal.aborted) throw error;
+    console.error("Quick reader:", (error as Error).message);
+    return null;
+  });
+  if (quick && quick.distress === "none" && !quick.danger) return quick;
+  const second = await read(session.model).catch(() => null);
+  if (!second && !quick) throw new Error("Neither reader answered.");
+  if (!second) return quick!;
+  // Either model can raise the alarm. The main one settles a "maybe".
+  if (!quick) return second;
+  const distress = quick.distress === "clear" ? "clear" : second.distress;
+  return { ...second, distress, danger: quick.danger || second.danger };
+}
+
 export async function* takeTurn(
   session: Session,
   input: { samples?: Float32Array; text?: string; delivery: Delivery },
@@ -131,7 +156,7 @@ export async function* takeTurn(
   const readStart = performance.now();
   let reading = UNREAD;
   try {
-    reading = await readStudent(session.model, session.lines, text, session.meter, signal);
+    reading = await readCarefully(session, text, signal);
   } catch (error) {
     if (signal.aborted) return;
     console.error("Observer:", (error as Error).message);
