@@ -12,7 +12,7 @@ export interface Model {
   name: string;
   /** Turns off hidden thinking, which adds seconds a spoken conversation can't spare. */
   settings: object;
-  /** OpenAI renamed this field. DeepSeek and OpenRouter kept the old name. */
+  /** OpenAI renamed this field. Other providers kept the old name. */
   limit: "max_tokens" | "max_completion_tokens";
   cost: (usage: Usage) => number;
 }
@@ -40,8 +40,8 @@ function record(meter: Meter, model: Model, usage: Usage | null | undefined): vo
 }
 
 /**
- * JSON mode promises valid JSON at best, never the right fields, and DeepSeek
- * warns it can return blanks. So: parse, check against the schema, retry once.
+ * JSON mode promises valid JSON at best, never the right fields, and the reply
+ * can come back blank. So: parse, check against the schema, retry once.
  */
 export async function askForJson<T>(
   model: Model,

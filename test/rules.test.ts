@@ -120,7 +120,7 @@ test("feedback can only quote what the student said", () => {
   assert.equal(checkQuote({ ...point, quote: "" }, said).quote, null);
 });
 
-test("cost follows DeepSeek's peak and off-peak prices", () => {
+test("cost follows the LLM's peak and off-peak prices", () => {
   const peak = new Date("2026-12-23T08:00:00Z");
   const night = new Date("2026-12-23T20:00:00Z");
   const saturday = new Date("2026-12-26T08:00:00Z");

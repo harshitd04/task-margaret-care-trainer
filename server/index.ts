@@ -50,7 +50,7 @@ app.get("/api/health", (c) =>
     detail,
     trainer: config.trainer,
     online: false,
-    privacy: "What you say goes to DeepSeek as text",
+    privacy: "What you say goes to an online LLM as text",
   }),
 );
 

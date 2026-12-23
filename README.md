@@ -6,12 +6,12 @@ There are two versions of the same app:
 
 | | Speech | Language model | Key |
 |---|---|---|---|
-| **On a laptop** (`npm start`) | Runs on the laptop | DeepSeek | Yours, in `.env` |
+| **On a laptop** (`npm start`) | Runs on the laptop | An online LLM | Yours, in `.env` |
 | **Hosted** (Vercel) | The visitor's provider | The visitor's provider | Each visitor adds their own OpenRouter or OpenAI key |
 
 ## Run it on a laptop
 
-You need Node.js 22.18 or newer, a microphone, a DeepSeek API key, and Chrome or Edge.
+You need Node.js 22.18 or newer, a microphone, an LLM API key (see `.env.example`), and Chrome or Edge.
 
 ```
 npm install
@@ -49,9 +49,9 @@ Import the repository in Vercel and deploy. `vercel.json` sets everything, and t
 |---|---|---|
 | 1. Listen | this computer | Moonshine turns speech into text. The browser measures pace, loudness and interruptions. |
 | 2. Word list | `core/safety.ts` | Catches plain statements of distress or danger before any model is called. |
-| 3. Observer | `core/observer.ts` | One DeepSeek call names what the student did and whether they are all right. |
+| 3. Observer | `core/observer.ts` | One LLM call names what the student did and whether they are all right. |
 | 4. Rules | `core/trust.ts` | Fixed arithmetic turns those labels into Margaret's trust and mood. |
-| 5. Margaret | `core/margaret.ts` | A second DeepSeek call plays her, given only what she would share at that level of trust. |
+| 5. Margaret | `core/margaret.ts` | A second LLM call plays her, given only what she would share at that level of trust. |
 | 6. Speak | this computer | Kokoro voices each sentence as soon as it is written. |
 
 `core/` is shared by both versions, and `core/session.ts` runs these steps in order. The hosted version swaps steps 1 and 6 for `core/providers.ts`. `core/debrief.ts` writes the feedback and drops any quote the student did not say.
@@ -89,7 +89,7 @@ Errors come back as `{ "message": "..." }`, worded so the page can show them as 
 
 ## Data
 
-Visits live in memory and are deleted once feedback has been given, or cleared after an hour. On a laptop, audio is never written to disk or sent anywhere, and the text of the conversation goes to DeepSeek. In the hosted version, both the student's voice and the text go to the provider whose key they added. Margaret, Rowan Court and everyone she mentions are made up.
+Visits live in memory and are deleted once feedback has been given, or cleared after an hour. On a laptop, audio is never written to disk or sent anywhere, and the text of the conversation goes to the LLM provider. In the hosted version, both the student's voice and the text go to the provider whose key they added. Margaret, Rowan Court and everyone she mentions are made up.
 
 ## Credits
 
