@@ -1,5 +1,5 @@
 // Plays scripted students against the real model and checks how Margaret and the
-// observer respond. Costs about two cents. Usage: npm run rehearse [name]
+// observer respond. Costs about $0.02. Usage: npm run rehearse [name]
 // Set REHEARSE_WITH=openrouter or openai to try the hosted version's models instead.
 import { writeDebrief } from "../core/debrief.ts";
 import type { ProviderName } from "../core/keys.ts";

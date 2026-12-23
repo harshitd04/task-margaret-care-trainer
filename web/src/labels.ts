@@ -34,7 +34,7 @@ export const MOOD_WORD: Record<Mood, string> = {
   warm: "At ease",
 };
 
-export const money = (usd: number) => (usd < 0.01 ? `${(usd * 100).toFixed(2)}¢` : `$${usd.toFixed(3)}`);
+export const money = (usd: number) => `$${usd.toFixed(4)}`;
 
 /** Models and transcripts write straight quotes. The rest of the page doesn't. */
 export const curly = (text: string) =>

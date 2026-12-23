@@ -32,7 +32,7 @@ Set `TRAINER_CONTACT` in `.env` to the person a distressed student should be sen
 Import the repository in Vercel and deploy. `vercel.json` sets everything, and there are no environment variables to add. It is a static site: the whole visit runs in the visitor's browser, so there is no server that could see a key.
 
 - The key stays in the browser tab and is forgotten when it closes. The page's security headers let it talk to OpenRouter and OpenAI and nowhere else.
-- A 14-line visit costs the visitor about 2 cents with OpenRouter or 20 cents with OpenAI, whose voice is the expensive part.
+- A 14-line visit costs the visitor about $0.02 with OpenRouter or $0.20 with OpenAI, whose voice is the expensive part.
 - To try it locally: `npx vite web --mode online`
 
 ## Using it
@@ -61,7 +61,7 @@ Import the repository in Vercel and deploy. `vercel.json` sets everything, and t
 ```
 npm run verify      types, tests and build in one go. Run this after any change
 npm test            rules, safety list and staged failures, no key needed
-npm run rehearse    six scripted students against the real model, about 1 cent
+npm run rehearse    six scripted students against the real model, about $0.01
                     set REHEARSE_WITH=openrouter or openai to try the hosted models
 npm run record-lines    records the hosted version's fixed lines again if their wording changes
 npm run check       types
